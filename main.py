@@ -20,6 +20,20 @@ def main() -> None:
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(TEXT + "\n")
     os.chmod(path, 0o644)
+    # Validation guard: read the file back and verify the entry text
+    # survived the round-trip verbatim and meets the bounty gate
+    # (1-199 characters, not whitespace-only).
+    with open(path, "r", encoding="utf-8", newline="\n") as handle:
+        written = handle.read()
+    entry = written.rstrip("\n")
+    if entry != TEXT:
+        raise SystemExit("entry.txt content does not match TEXT")
+    if not 1 <= len(entry) <= 199:
+        raise SystemExit(
+            f"entry.txt length {len(entry)} is outside the 1-199 character gate"
+        )
+    if not entry.strip():
+        raise SystemExit("entry.txt is whitespace-only")
 
 
 if __name__ == "__main__":
